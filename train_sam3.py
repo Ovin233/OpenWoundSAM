@@ -124,7 +124,8 @@ def compute_per_class_dice(pred, target, nc=5):
 # ============ Feature extraction helper ============
 def extract_features(backbone, imgs, device):
     """Run SAM3 backbone and return the image feature tensor."""
-    imgs_1024 = F.interpolate(imgs, size=(1024, 1024),
+    # SAM3 expects 1008x1008 input (patch_size=14, img_size=1008)
+    imgs_1024 = F.interpolate(imgs, size=(1008, 1008),
                               mode='bilinear', align_corners=False)
     with torch.no_grad(), torch.cuda.amp.autocast():
         feats = backbone.forward_image(imgs_1024)
@@ -182,7 +183,7 @@ def main():
 
     # ---------- Probe feature shape ----------
     print("Probing encoder output shape...")
-    dummy = torch.randn(1, 3, 1024, 1024, device=device)
+    dummy = torch.randn(1, 3, 1008, 1008, device=device)
     with torch.no_grad(), torch.cuda.amp.autocast():
         probe = backbone.forward_image(dummy)
     if isinstance(probe, dict):
